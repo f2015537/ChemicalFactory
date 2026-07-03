@@ -6,7 +6,7 @@ import { startLoop, stopLoop } from '../lib/scheduler.js'
 
 export const shiftRouter = Router()
 
-const specializationEnum = z.enum(['MATERIAL_HANDLING', 'MIXING', 'QUALITY_CONTROL', 'PACKAGING'])
+const specializationEnum = z.enum(['MATERIAL_HANDLING', 'MIXING', 'FURNACE_COOKING', 'QUALITY_CONTROL', 'PACKAGING'])
 
 const createShiftSchema = z.object({
   chemicalName: z.string().min(1),
@@ -51,7 +51,7 @@ shiftRouter.get('/latest', async (_req, res) => {
 shiftRouter.post('/', async (req, res) => {
   const parsed = createShiftSchema.safeParse(req.body)
   if (!parsed.success) {
-    return res.status(400).json({ error: parsed.error.flatten() })
+    return res.status(400).json({ error: z.flattenError(parsed.error) })
   }
   const { chemicalName, targetQuantity, batchSize, unit, materials, workers } = parsed.data
 
@@ -111,7 +111,7 @@ shiftRouter.post('/:id/resume', async (req, res) => {
 
 shiftRouter.patch('/:id/speed', async (req, res) => {
   const parsed = z.object({ speedMultiplier: z.number().int().positive().max(600) }).safeParse(req.body)
-  if (!parsed.success) return res.status(400).json({ error: parsed.error.flatten() })
+  if (!parsed.success) return res.status(400).json({ error: z.flattenError(parsed.error) })
 
   const shift = await prisma.shift.findUnique({ where: { id: req.params.id } })
   if (!shift) return res.status(404).json({ error: 'Shift not found' })

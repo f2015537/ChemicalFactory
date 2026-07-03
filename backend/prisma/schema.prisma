@@ -15,6 +15,7 @@ datasource db {
 enum Stage {
   MATERIAL_HANDLING
   MIXING
+  FURNACE_COOKING
   QUALITY_CONTROL
   PACKAGING
 }

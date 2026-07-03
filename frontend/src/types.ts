@@ -1,4 +1,4 @@
-export type Stage = 'MATERIAL_HANDLING' | 'MIXING' | 'QUALITY_CONTROL' | 'PACKAGING'
+export type Stage = 'MATERIAL_HANDLING' | 'MIXING' | 'FURNACE_COOKING' | 'QUALITY_CONTROL' | 'PACKAGING'
 export type ShiftStatus = 'PENDING' | 'RUNNING' | 'PAUSED' | 'COMPLETED'
 export type StageStatus = 'PENDING' | 'BLOCKED' | 'IN_PROGRESS' | 'COMPLETED'
 export type BlockedReason = 'MATERIALS' | 'WORKER' | null

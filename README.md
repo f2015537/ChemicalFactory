@@ -54,7 +54,7 @@ ChemicalFactory models that problem end-to-end:
 ## Key Features
 
 - **Batch-based production planning** — the target quantity is split into fixed-size batches that each flow independently through the pipeline, enabling real parallelism across specialists.
-- **A real (if intentionally simple) production pipeline** — every batch passes through **Material Handling → Mixing → Quality Control → Packaging**, in order, each stage requiring a worker with the matching specialization.
+- **A real (if intentionally simple) production pipeline** — every batch passes through **Material Handling → Mixing → Furnace Cooking → Quality Control → Packaging**, in order, each stage requiring a worker with the matching specialization.
 - **Materials arriving in real time** — each raw material's shift-total requirement is split into staggered deliveries rather than being available up front, so the plan has to react to what's actually on hand.
 - **Genuine blocking behavior** — a batch visibly blocks (with a reason) when it's waiting on a raw material delivery *or* waiting for a specialist to free up — this is how a single-QC-worker bottleneck across five batches becomes visible on the dashboard.
 - **Accelerated, controllable simulated clock** — play/pause and a speed multiplier (1×–300×) let you watch an entire multi-hour shift unfold in under a minute, or slow down to inspect a specific transition.
@@ -99,7 +99,7 @@ erDiagram
     SHIFT ||--o{ BATCH : produces
     SHIFT ||--o{ EVENT : logs
     MATERIAL ||--o{ DELIVERY : "scheduled arrivals"
-    BATCH ||--|{ BATCH_STAGE : "4 pipeline stages"
+    BATCH ||--|{ BATCH_STAGE : "5 pipeline stages"
     WORKER |o--o{ BATCH_STAGE : "assigned to"
 
     SHIFT {
@@ -128,7 +128,7 @@ erDiagram
     WORKER {
         uuid id
         string name
-        enum specialization "one of the 4 stages"
+        enum specialization "one of the 5 stages"
     }
     BATCH {
         uuid id
@@ -163,7 +163,7 @@ This is the core of the application — a **server-driven, discrete-time simulat
 
 ```mermaid
 flowchart LR
-    A["Material Handling<br/>5 sim-min"] --> B["Mixing<br/>20 sim-min"] --> C["Quality Control<br/>10 sim-min"] --> D["Packaging<br/>8 sim-min"]
+    A["Material Handling<br/>5 sim-min"] --> B["Mixing<br/>20 sim-min"] --> C["Furnace Cooking<br/>25 sim-min"] --> D["Quality Control<br/>10 sim-min"] --> E["Packaging<br/>8 sim-min"]
 ```
 
 **Per-stage lifecycle:**
@@ -198,7 +198,7 @@ Given a few hours to deliver this, every decision below was made to maximize *de
 
 | Decision | Why |
 |---|---|
-| **Fixed 4-stage pipeline**, not a configurable workflow engine | Gives real, meaningful sequencing (a batch can't skip Mixing) without building a generic DAG/workflow engine. A configurable pipeline is a natural v2 if the domain ever needs a second chemical with a different process. |
+| **Fixed 5-stage pipeline**, not a configurable workflow engine | Gives real, meaningful sequencing (a batch can't skip Mixing, or reach Quality Control before it's actually been cooked) without building a generic DAG/workflow engine. A configurable pipeline is a natural v2 if the domain ever needs a second chemical with a different process. |
 | **Batches**, not one task per stage | This is what turns "divide work efficiently" into an actual scheduling problem: multiple batches can be at the same stage simultaneously, worked by different specialists in parallel — and a single-worker specialization becomes a visible, explainable bottleneck. |
 | **Simulated, accelerated clock** instead of wall-clock/live IoT feed | A multi-hour shift needs to be watchable end-to-end in a live demo. A deterministic sim clock (with play/pause/speed control) makes that possible without needing real sensors, and — critically — makes every run **reproducible**, which matters for both testing and demoing. |
 | **Deterministic delivery schedule** instead of randomized arrivals | Guarantees the "batch blocked on materials" scenario is visible on *every* run, not just some of them. Randomness in a live interview demo is a liability, not a feature. |
@@ -246,7 +246,7 @@ npm run dev                  # runs frontend (:5173) and backend (:4000) concurr
 
 Then open **http://localhost:5173**:
 
-1. Click **Load Example** to populate the Setup form with a demo scenario (500kg target, 100kg batches, 3 raw materials, 6 workers).
+1. Click **Load Example** to populate the Setup form with a demo scenario (500kg target, 100kg batches, 3 raw materials, 7 workers).
 2. Click **Start Shift** — you'll land on the live Dashboard.
 3. Use the speed dropdown (top right) to fast-forward the simulation; watch batches progress, block, and unblock in real time.
 4. When the last batch finishes, the app automatically transitions to the **Report** screen.

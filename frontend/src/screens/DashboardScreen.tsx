@@ -150,7 +150,7 @@ export function DashboardScreen({
                     {b.quantity} {shift.unit}
                   </span>
                 </div>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
                   {b.stages.map((s) => (
                     <div key={s.id} className={`rounded px-2 py-1.5 text-xs ${STAGE_COLORS[s.status]}`}>
                       <div className="font-medium">{STAGE_LABELS[s.stage]}</div>

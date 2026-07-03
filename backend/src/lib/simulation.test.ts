@@ -22,6 +22,7 @@ describe('simulation engine', () => {
           create: [
             { name: 'Worker MH', specialization: 'MATERIAL_HANDLING' },
             { name: 'Worker MX', specialization: 'MIXING' },
+            { name: 'Worker FC', specialization: 'FURNACE_COOKING' },
             { name: 'Worker QC', specialization: 'QUALITY_CONTROL' },
             { name: 'Worker PK', specialization: 'PACKAGING' },
           ],
@@ -34,7 +35,7 @@ describe('simulation engine', () => {
     await prisma.shift.update({ where: { id: shift.id }, data: { status: 'RUNNING' } })
 
     const stages = await prisma.batchStage.findMany({ where: { batch: { shiftId: shift.id } } })
-    expect(stages).toHaveLength(8) // 2 batches x 4 stages
+    expect(stages).toHaveLength(10) // 2 batches x 5 stages
 
     let status = 'RUNNING'
     for (let i = 0; i < 20 && status === 'RUNNING'; i++) {

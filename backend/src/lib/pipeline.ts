@@ -1,10 +1,11 @@
 import type { Stage } from '../generated/prisma/enums.js'
 
-export const STAGES: Stage[] = ['MATERIAL_HANDLING', 'MIXING', 'QUALITY_CONTROL', 'PACKAGING']
+export const STAGES: Stage[] = ['MATERIAL_HANDLING', 'MIXING', 'FURNACE_COOKING', 'QUALITY_CONTROL', 'PACKAGING']
 
 export const STAGE_DURATION_SECONDS: Record<Stage, number> = {
   MATERIAL_HANDLING: 300,
   MIXING: 1200,
+  FURNACE_COOKING: 1500,
   QUALITY_CONTROL: 600,
   PACKAGING: 480,
 }
@@ -12,6 +13,7 @@ export const STAGE_DURATION_SECONDS: Record<Stage, number> = {
 export const STAGE_LABELS: Record<Stage, string> = {
   MATERIAL_HANDLING: 'Material Handling',
   MIXING: 'Mixing',
+  FURNACE_COOKING: 'Furnace Cooking',
   QUALITY_CONTROL: 'Quality Control',
   PACKAGING: 'Packaging',
 }
