@@ -11,6 +11,7 @@
     "start": "node dist/index.js",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
+    "prisma:studio": "prisma studio --browser none",
     "test": "vitest run"
   },
   "keywords": [],

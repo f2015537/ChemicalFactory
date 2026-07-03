@@ -84,42 +84,68 @@ export function SetupScreen({ onStarted }: { onStarted: (shift: Shift) => void }
 
         <section className="bg-white rounded-lg p-4 shadow-sm space-y-3">
           <h2 className="font-semibold text-gray-900">Formulation</h2>
-          <input
-            required
-            placeholder="Chemical name"
-            value={chemicalName}
-            onChange={(e) => setChemicalName(e.target.value)}
-            className="border rounded px-3 py-2 w-full"
-          />
-          <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label htmlFor="chemicalName" className="block text-sm font-medium text-gray-700 mb-1">
+              Chemical Name
+            </label>
             <input
+              id="chemicalName"
               required
-              type="number"
-              min="0.01"
-              step="any"
-              placeholder="Target quantity"
-              value={targetQuantity}
-              onChange={(e) => setTargetQuantity(e.target.value)}
-              className="border rounded px-3 py-2"
-            />
-            <input
-              required
-              type="number"
-              min="0.01"
-              step="any"
-              placeholder="Batch size"
-              value={batchSize}
-              onChange={(e) => setBatchSize(e.target.value)}
-              className="border rounded px-3 py-2"
+              placeholder="e.g. Formulation A"
+              value={chemicalName}
+              onChange={(e) => setChemicalName(e.target.value)}
+              className="border rounded px-3 py-2 w-full"
             />
           </div>
-          <input
-            required
-            placeholder="Unit (e.g. kg)"
-            value={unit}
-            onChange={(e) => setUnit(e.target.value)}
-            className="border rounded px-3 py-2 w-full"
-          />
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label htmlFor="targetQuantity" className="block text-sm font-medium text-gray-700 mb-1">
+                Total Target Quantity
+              </label>
+              <input
+                id="targetQuantity"
+                required
+                type="number"
+                min="0.01"
+                step="any"
+                placeholder="e.g. 500"
+                value={targetQuantity}
+                onChange={(e) => setTargetQuantity(e.target.value)}
+                className="border rounded px-3 py-2 w-full"
+              />
+              <p className="text-xs text-gray-500 mt-1">Total output required for the whole shift.</p>
+            </div>
+            <div>
+              <label htmlFor="batchSize" className="block text-sm font-medium text-gray-700 mb-1">
+                Batch Quantity
+              </label>
+              <input
+                id="batchSize"
+                required
+                type="number"
+                min="0.01"
+                step="any"
+                placeholder="e.g. 100"
+                value={batchSize}
+                onChange={(e) => setBatchSize(e.target.value)}
+                className="border rounded px-3 py-2 w-full"
+              />
+              <p className="text-xs text-gray-500 mt-1">Output per batch — the target is split into batches of this size.</p>
+            </div>
+          </div>
+          <div>
+            <label htmlFor="unit" className="block text-sm font-medium text-gray-700 mb-1">
+              Unit
+            </label>
+            <input
+              id="unit"
+              required
+              placeholder="e.g. kg"
+              value={unit}
+              onChange={(e) => setUnit(e.target.value)}
+              className="border rounded px-3 py-2 w-full"
+            />
+          </div>
         </section>
 
         <section className="bg-white rounded-lg p-4 shadow-sm space-y-3">

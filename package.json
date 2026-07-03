@@ -13,7 +13,8 @@
     "lint": "npm run lint -w frontend",
     "db:up": "docker compose up -d",
     "prisma:generate": "npm run prisma:generate -w backend",
-    "prisma:migrate": "npm run prisma:migrate -w backend"
+    "prisma:migrate": "npm run prisma:migrate -w backend",
+    "prisma:studio": "npm run prisma:studio -w backend"
   },
   "devDependencies": {
     "concurrently": "^9.1.0"
