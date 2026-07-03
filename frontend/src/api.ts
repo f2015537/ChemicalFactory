@@ -37,6 +37,10 @@ export function setSpeed(id: string, speedMultiplier: number) {
   })
 }
 
+export function cancelShift(id: string) {
+  return request<{ ok: true }>(`/${id}`, { method: 'DELETE' })
+}
+
 export function getState(id: string) {
   return request<Shift>(`/${id}/state`)
 }

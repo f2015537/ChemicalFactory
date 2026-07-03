@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ChangeEvent } from 'react'
 import type { Shift } from '../types'
-import { getState, pauseShift, resumeShift, setSpeed } from '../api'
+import { cancelShift, getState, pauseShift, resumeShift, setSpeed } from '../api'
 import { STAGE_LABELS } from '../constants'
 
 const SPEED_OPTIONS = [1, 10, 30, 60, 120, 300]
@@ -25,18 +25,24 @@ export function DashboardScreen({
   shiftId,
   initialShift,
   onCompleted,
+  onCancelled,
 }: {
   shiftId: string
   initialShift: Shift
   onCompleted: (shift: Shift) => void
+  onCancelled: () => void
 }) {
   const [shift, setShift] = useState(initialShift)
+  const [cancelling, setCancelling] = useState(false)
   const onCompletedRef = useRef(onCompleted)
   onCompletedRef.current = onCompleted
+  const cancellingRef = useRef(cancelling)
+  cancellingRef.current = cancelling
 
   useEffect(() => {
     let cancelled = false
     const interval = setInterval(async () => {
+      if (cancellingRef.current) return
       try {
         const fresh = await getState(shiftId)
         if (cancelled) return
@@ -69,6 +75,17 @@ export function DashboardScreen({
     setShift(await getState(shiftId))
   }
 
+  async function handleCancel() {
+    if (!window.confirm('Cancel this shift? All progress will be lost.')) return
+    setCancelling(true)
+    try {
+      await cancelShift(shiftId)
+      onCancelled()
+    } catch {
+      setCancelling(false)
+    }
+  }
+
   return (
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-6xl mx-auto space-y-6">
@@ -94,6 +111,13 @@ export function DashboardScreen({
             </select>
             <button onClick={togglePause} className="px-3 py-1.5 rounded bg-gray-900 text-white text-sm">
               {shift.status === 'RUNNING' ? 'Pause' : 'Resume'}
+            </button>
+            <button
+              onClick={handleCancel}
+              disabled={cancelling}
+              className="px-3 py-1.5 rounded border border-red-300 text-red-600 text-sm hover:bg-red-50 disabled:opacity-50"
+            >
+              {cancelling ? 'Cancelling…' : 'Cancel Shift'}
             </button>
           </div>
         </header>

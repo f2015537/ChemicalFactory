@@ -46,7 +46,7 @@ function App() {
     return <ReportScreen shift={shift} onReset={handleReset} />
   }
 
-  return <DashboardScreen shiftId={shift.id} initialShift={shift} onCompleted={setShift} />
+  return <DashboardScreen shiftId={shift.id} initialShift={shift} onCompleted={setShift} onCancelled={handleReset} />
 }
 
 export default App

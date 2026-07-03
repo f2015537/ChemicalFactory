@@ -159,6 +159,11 @@ export function SetupScreen({ onStarted }: { onStarted: (shift: Shift) => void }
               + Add material
             </button>
           </div>
+          <div className="grid grid-cols-12 gap-2 px-1 text-xs font-medium text-gray-500">
+            <span className="col-span-6">Name</span>
+            <span className="col-span-3">Qty Required</span>
+            <span className="col-span-2">Unit</span>
+          </div>
           {materials.map((m, i) => (
             <div key={i} className="grid grid-cols-12 gap-2 items-center">
               <input
@@ -206,6 +211,10 @@ export function SetupScreen({ onStarted }: { onStarted: (shift: Shift) => void }
             >
               + Add worker
             </button>
+          </div>
+          <div className="grid grid-cols-12 gap-2 px-1 text-xs font-medium text-gray-500">
+            <span className="col-span-7">Name</span>
+            <span className="col-span-4">Specialization</span>
           </div>
           {workers.map((w, i) => (
             <div key={i} className="grid grid-cols-12 gap-2 items-center">

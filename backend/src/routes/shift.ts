@@ -109,6 +109,15 @@ shiftRouter.post('/:id/resume', async (req, res) => {
   res.json({ ok: true })
 })
 
+shiftRouter.delete('/:id', async (req, res) => {
+  const shift = await prisma.shift.findUnique({ where: { id: req.params.id } })
+  if (!shift) return res.status(404).json({ error: 'Shift not found' })
+
+  stopLoop(shift.id)
+  await prisma.shift.delete({ where: { id: shift.id } })
+  res.json({ ok: true })
+})
+
 shiftRouter.patch('/:id/speed', async (req, res) => {
   const parsed = z.object({ speedMultiplier: z.number().int().positive().max(600) }).safeParse(req.body)
   if (!parsed.success) return res.status(400).json({ error: z.flattenError(parsed.error) })
