@@ -1,10 +1,19 @@
 import { render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 
 describe('App', () => {
-  it('renders the heading', () => {
+  beforeEach(() => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('no backend in tests')))
+    localStorage.clear()
+  })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('falls back to the Setup screen when no shift can be loaded', async () => {
     render(<App />)
-    expect(screen.getByRole('heading', { name: 'ChemicalFactory' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Plan Shift' })).toBeInTheDocument()
   })
 })

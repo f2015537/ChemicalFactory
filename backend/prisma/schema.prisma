@@ -11,3 +11,125 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+enum Stage {
+  MATERIAL_HANDLING
+  MIXING
+  QUALITY_CONTROL
+  PACKAGING
+}
+
+enum ShiftStatus {
+  PENDING
+  RUNNING
+  PAUSED
+  COMPLETED
+}
+
+enum StageStatus {
+  PENDING
+  BLOCKED
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum DeliveryStatus {
+  PENDING
+  DELIVERED
+}
+
+enum BlockedReason {
+  MATERIALS
+  WORKER
+}
+
+model Shift {
+  id              String      @id @default(uuid())
+  chemicalName    String
+  targetQuantity  Float
+  batchSize       Float
+  unit            String      @default("kg")
+  status          ShiftStatus @default(PENDING)
+  speedMultiplier Int         @default(30)
+  currentSimTime  Int         @default(0)
+  summary         String?
+  createdAt       DateTime    @default(now())
+  startedAt       DateTime?
+  completedAt     DateTime?
+
+  materials Material[]
+  workers   Worker[]
+  batches   Batch[]
+  events    Event[]
+}
+
+model Material {
+  id                String   @id @default(uuid())
+  shiftId           String
+  shift             Shift    @relation(fields: [shiftId], references: [id], onDelete: Cascade)
+  name              String
+  unit              String   @default("kg")
+  requiredQuantity  Float
+  deliveredQuantity Float    @default(0)
+  consumedQuantity  Float    @default(0)
+
+  deliveries Delivery[]
+}
+
+model Delivery {
+  id               String         @id @default(uuid())
+  materialId       String
+  material         Material       @relation(fields: [materialId], references: [id], onDelete: Cascade)
+  quantity         Float
+  scheduledSimTime Int
+  status           DeliveryStatus @default(PENDING)
+  deliveredSimTime Int?
+}
+
+model Worker {
+  id             String @id @default(uuid())
+  shiftId        String
+  shift          Shift  @relation(fields: [shiftId], references: [id], onDelete: Cascade)
+  name           String
+  specialization Stage
+
+  batchStages BatchStage[]
+}
+
+model Batch {
+  id          String @id @default(uuid())
+  shiftId     String
+  shift       Shift  @relation(fields: [shiftId], references: [id], onDelete: Cascade)
+  batchNumber Int
+  quantity    Float
+
+  stages BatchStage[]
+}
+
+model BatchStage {
+  id               String         @id @default(uuid())
+  batchId          String
+  batch            Batch          @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  stage            Stage
+  order            Int
+  status           StageStatus    @default(PENDING)
+  blockedReason    BlockedReason?
+  workerId         String?
+  worker           Worker?        @relation(fields: [workerId], references: [id])
+  startedSimTime   Int?
+  completedSimTime Int?
+  durationSeconds  Int
+
+  @@unique([batchId, stage])
+}
+
+model Event {
+  id        String   @id @default(uuid())
+  shiftId   String
+  shift     Shift    @relation(fields: [shiftId], references: [id], onDelete: Cascade)
+  type      String
+  message   String
+  severity  String   @default("info")
+  simTime   Int
+  createdAt DateTime @default(now())
+}
